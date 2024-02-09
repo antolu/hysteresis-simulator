@@ -22,7 +22,10 @@ import numpy.typing as npt
 from numba import njit
 
 
-@njit
+EPS = np.finfo(float).eps
+
+
+@njit(cache=True)
 def flatley_simple(
     H: np.ndarray,
     B0: float,
@@ -78,7 +81,7 @@ def flatley_simple(
     return B, mur
 
 
-@njit
+@njit(cache=True)
 def flatley_dynamic(
     I: np.ndarray,
     lm: float,
@@ -161,7 +164,7 @@ def flatley_dynamic(
 
     # avoid divide-by-zero by setting a tolerance to clip out small H values
     H_clip = H.copy()
-    H_clip[np.abs(H) < np.finfo(float).eps * np.max(np.abs(H))] = np.nan
+    H_clip[np.abs(H) < EPS * np.max(np.abs(H))] = np.nan
     mu0 = 4 * np.pi * 1e-07
 
     mur = 1 / mu0 * B / H_clip
