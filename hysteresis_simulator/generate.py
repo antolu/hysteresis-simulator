@@ -4,7 +4,6 @@ import logging
 
 import numpy as np
 import numpy.typing as npt
-import scipy.interpolate
 
 log = logging.getLogger(__name__)
 
@@ -96,61 +95,59 @@ def generate_sampled_cycle(
     if npoints < nsegments:
         raise ValueError("generateCycle: too few points to generate!")
 
-    # y = linterp(t,x,u,'flat',diagnostics)
     y = np.interp(u, t, x)
 
     # -------------- apply tangent cubic roundoff at segment intersections -------------
     if roundoff > 0:
-        y = scipy.interpolate.CubicSpline(t, x, bc_type="clamped")(u)
-        # r = roundoff
-        # di = np.round(r / dt)
-        #
-        # for j in range(1, nsegments - 1):
-        #     if min(t[j + 1] - t[j], t[j] - t[j - 1]) <= r:
-        #         continue
-        #
-        #     xA = np.interp(t[j] - r, t[j - 1 : j + 1], x[j - 1 : j + 1])
-        #     sA = (x[j] - x[j - 1]) / (t[j] - t[j - 1])
-        #     xB = np.interp(t[j] + r, t[j : j + 2], x[j : j + 2])
-        #     sB = (x[j + 1] - x[j]) / (t[j + 1] - t[j])
-        #
-        #     if np.abs(sA - sB) / (np.ptp(x) / np.ptp(y)) < 1e-06:
-        #         continue
-        #
-        #     a = 1 / (4 * r**3) * (r * (sA + sB) + xA - xB)
-        #     b = (
-        #         1
-        #         / (4 * r**3)
-        #         * (
-        #             r * sB * (r - 3 * t[j])
-        #             - r * sA * (r + 3 * t[j])
-        #             + 3 * t[j] * (xB - xA)
-        #         )
-        #     )
-        #     c = (
-        #         -1
-        #         / (4 * r**3)
-        #         * (
-        #             r * sA * ((r - 3 * t[j]) * (r + t[j]))
-        #             + (r - t[j])
-        #             * (r * sB * (r + 3 * t[j]) + 3 * (r + t[j]) * (xA - xB))
-        #         )
-        #     )
-        #     d = (
-        #         1
-        #         / (4 * r**3)
-        #         * (
-        #             r
-        #             * (r**2 - t[j] ** 2)
-        #             * (sB * (-r + t[j]) + sA * (r + t[j]))
-        #             + (2 * r - t[j]) * (r + t[j]) ** 2 * xA
-        #             + (r - t[j]) ** 2 * (2 * r + t[j]) * xB
-        #         )
-        #     )
-        #
-        #     i0 = np.round(t[j] - t[0] / dt)
-        #     i = np.arange(i0 - di, i0 + di + 1).astype(int)
-        #     y[i] = a * u[i] ** 3 + b * u[i] ** 2 + c * u[i] + d
+        r = roundoff
+        di = np.round(r / dt)
+
+        for j in range(1, nsegments - 1):
+            if np.min(np.diff(t[j - 1 : j + 2])) < r:
+                continue
+
+            xA = np.interp(t[j] - r, t[j - 1 : j + 1], x[j - 1 : j + 1])
+            sA = (x[j] - x[j - 1]) / (t[j] - t[j - 1])
+            xB = np.interp(t[j] + r, t[j : j + 2], x[j : j + 2])
+            sB = (x[j + 1] - x[j]) / (t[j + 1] - t[j])
+
+            if np.abs(sA - sB) / (np.ptp(x) / np.ptp(t)) < 1e-06:
+                continue
+
+            a = 1 / (4 * r**3) * (r * (sA + sB) + xA - xB)
+            b = (
+                1
+                / (4 * r**3)
+                * (
+                    r * sB * (r - 3 * t[j])
+                    - r * sA * (r + 3 * t[j])
+                    + 3 * t[j] * (xB - xA)
+                )
+            )
+            c = (
+                -1
+                / (4 * r**3)
+                * (
+                    r * sA * ((r - 3 * t[j]) * (r + t[j]))
+                    + (r - t[j])
+                    * (r * sB * (r + 3 * t[j]) + 3 * (r + t[j]) * (xA - xB))
+                )
+            )
+            d = (
+                1
+                / (4 * r**3)
+                * (
+                    r
+                    * (r**2 - t[j] ** 2)
+                    * (sB * (-r + t[j]) + sA * (r + t[j]))
+                    + (2 * r - t[j]) * (r + t[j]) ** 2 * xA
+                    + (r - t[j]) ** 2 * (2 * r + t[j]) * xB
+                )
+            )
+
+            i0 = np.round((t[j] - t[0]) / dt)
+            i = np.arange(i0 - di, i0 + di + 1).astype(int)
+            y[i] = a * u[i] ** 3 + b * u[i] ** 2 + c * u[i] + d
 
     return y, u
 
