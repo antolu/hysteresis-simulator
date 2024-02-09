@@ -83,11 +83,10 @@ else:
 Bnorm = B * norm_coeff
 
 plt.figure()
-plt.plot(t, I, "b-")
-plt.plot(t, Bnorm, "g-")
-plt.legend("excitation current", "normalized field")
+plt.plot(t, I, "b-", label="excitation current")
+plt.plot(t, Bnorm, "g-", label="normalized field")
 plt.xlabel("t (s)")
 plt.ylabel("(A)")
 plt.grid()
-
+plt.legend()
 plt.show()
