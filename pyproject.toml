@@ -21,6 +21,7 @@ dependencies = [
     "numpy ~= 1.26",
     "pandas ~= 2.1",
     "rich ~= 13.7",
+    "numba ~= 0.58,"
 ]
 authors = [
     { name = "Marco Buzio", email = "marco.buzio@cern.ch" },
