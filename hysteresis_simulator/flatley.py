@@ -59,17 +59,19 @@ def flatley_simple(
     """
     N = len(H)
     B = np.zeros((N, 1))
-    B[1] = B0
+    B[0] = B0
+
+    dH = H[1:] - H[:-1]
+
     for i in range(N - 1):
         theta = np.pi / 2 * B[i] / Bs
         HL = np.tan(theta) / k - Hc
         B1 = 2 / np.pi * k * Bs * np.cos(theta) ** 2
-        dH = H[i + 1] - H[i]
         f = np.clip((H[i] - HL) / (2 * Hc), 0, 2)
-        if dH < 0:
+        if dH[i] < 0:
             f = 1 - f
         dB_dH = B1 * (q0 + (1 - q0) * f**p)
-        B[i + 1] = B[i] + dB_dH * (H[i + 1] - H[i])
+        B[i + 1] = B[i] + dB_dH * dH[i]
 
     # avoid divide-by-zero by setting a tolerance to clip out small H values
     clip_tol = 0.01
