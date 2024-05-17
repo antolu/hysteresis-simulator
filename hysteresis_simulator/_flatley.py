@@ -37,7 +37,7 @@ def flatley(
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
     """
     Integrate Flatley's ODE for hysteresis over a given H(t) waveform
-    augmented with linear eddy current circuit model $I_e$: $\\frac{dI_e}{dt}+I_e/tau+tau_{EM}\\frac{dH}{dt}=0, \\quad B_e=cI_e$
+    augmented with linear eddy current circuit model :math:`I_e`: :math:`\\frac{dI_e}{dt}+I_e/tau+tau_{EM}\\frac{dH}{dt}=0, \\quad B_e=cI_e`
 
     This function can be used with or without time dependent effects, depending on the input parameters.
 
