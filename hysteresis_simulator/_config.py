@@ -10,6 +10,10 @@ class SimulationBaseConfig:
 
 @dataclasses.dataclass
 class FlatleyParameters(SimulationBaseConfig):
+    """
+    Dataclass for Flatley model parameters.
+    """
+
     lm: float
     """ length of magnet [m] """
 
@@ -34,6 +38,10 @@ class FlatleyParameters(SimulationBaseConfig):
 
 @dataclasses.dataclass
 class EddyCurrentParameters:
+    """
+    Dataclass for eddy current model parameters.
+    """
+
     tau: float
     """ decay time constant [s] """
 
