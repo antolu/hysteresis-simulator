@@ -7,3 +7,5 @@ from ._flatley import flatley
 replace_modname(FlatleyParameters, __name__)
 replace_modname(EddyCurrentParameters, __name__)
 replace_modname(flatley, __name__)
+
+del replace_modname
