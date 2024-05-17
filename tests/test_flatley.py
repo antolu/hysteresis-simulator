@@ -35,7 +35,7 @@ def test_flatley_dynamic() -> None:
     cycle = np.array([[1, 0], [1, 100], [1, 0], [1, -200], [1, 0], [1, 200], [1, 0]])
 
     x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
-    t, I = interpolate_waveform(x, u, dt, roundoff=roundoff)  # noqa: E741
+    t, I = interpolate_waveform(x, u, 1.0 / dt, roundoff=roundoff)  # noqa: E741
 
     B, mur = flatley(I, flatley_parameters, t, eddy_current_parameters)
 
@@ -45,7 +45,7 @@ def test_flatley_simple() -> None:
     cycle = np.array([[1, 0], [1, 100], [1, 0], [1, -200], [1, 0], [1, 200], [1, 0]])
 
     x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
-    I, t = interpolate_waveform(x, u, dt, roundoff=roundoff)  # noqa: E741
+    I, t = interpolate_waveform(x, u, 1.0 / dt, roundoff=roundoff)  # noqa: E741
     H = I / lm
 
     B, mur = flatley(H, flatley_parameters)
