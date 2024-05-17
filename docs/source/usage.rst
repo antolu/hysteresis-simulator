@@ -4,8 +4,8 @@ Package usage
 The :code:`hysteresis-simulator` package is used to simulate hysteresis behavior of
 a magnet using the Flatley model: https://ntrs.nasa.gov/citations/19950021380.
 
-The package is centered around the :func:`flatley` function, which when given parameters
-:class:`FlatleyParameters`, and optionally :class:`EddyCurrentParameters`, will brute force
+The package is centered around the :func:`hysteresis_simulator.flatley` function, which when given parameters
+:class:`hysteresis_simulator.FlatleyParameters`, and optionally :class:`hysteresis_simulator.EddyCurrentParameters`, will brute force
 integrate the Flatley ODE for a given input current $I$, and optionally time steps $t$ and return
 an equivalently long array of magnetic field $B$.
 
