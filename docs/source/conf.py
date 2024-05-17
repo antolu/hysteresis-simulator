@@ -89,9 +89,11 @@ def hijack_module_name_replacement() -> None:
     import hysteresis_simulator._mod_replace
 
     for mod_name in list(sys.modules):
-        if mod_name == "package_name._mod_replace":
+        if mod_name == "hysteresis_simulator._mod_replace":
             continue
-        if mod_name == "package_name" or mod_name.startswith("package_name."):
+        if mod_name == "hysteresis_simulator" or mod_name.startswith(
+            "hysteresis_simulator."
+        ):
             del sys.modules[mod_name]
 
     hysteresis_simulator._mod_replace.replace_modname = lambda *_: None
