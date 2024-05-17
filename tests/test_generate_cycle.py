@@ -1,13 +1,13 @@
 from __future__ import annotations
 
-import pytest
 import numpy as np
+import pytest
 
 from hysteresis_simulator.generate import (
+    discrete_waveform,
     generate_degaussing_vector_cycle,
     generate_stepwise_magnetization_cycle,
-    generate_vector_cycle,
-    generate_sampled_cycle,
+    interpolate_waveform,
 )
 
 
@@ -23,9 +23,7 @@ def test_generate_stepwise_magnetization_cycle() -> None:
     "cycle",
     [
         np.array([[1, 0], [1, 100], [1, 0], [1, -100], [1, 0]]),
-        np.array(
-            [[1, 100], [1, -98], [1, 98], [1, -98], [1, 98], [1, -98], [1, 98]]
-        ),
+        np.array([[1, 100], [1, -98], [1, 98], [1, -98], [1, 98], [1, -98], [1, 98]]),
         np.array([[1, 100], [1, -200], [1, 200]]),
         np.array(
             [
@@ -59,6 +57,6 @@ def test_generate_stepwise_magnetization_cycle() -> None:
         ),
     ],
 )
-def test_generate_vector_cycle(cycle: np.ndarray) -> None:
-    x, u = generate_vector_cycle(cycle)
-    H, t = generate_sampled_cycle(x, u, 0.01, 0.05)
+def test_discrete_waveform(cycle: np.ndarray) -> None:
+    x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
+    t, H = interpolate_waveform(x, u, 100, roundoff=0.05)

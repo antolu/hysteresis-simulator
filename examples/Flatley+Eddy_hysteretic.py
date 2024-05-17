@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import matplotlib.pyplot as plt
 import numpy as np
+
+from hysteresis_simulator import EddyCurrentParameters, FlatleyParameters, flatley
 from hysteresis_simulator.generate import (
-    generate_vector_cycle,
-    generate_sampled_cycle,
+    discrete_waveform,
+    interpolate_waveform,
 )
-from hysteresis_simulator.flatley import flatley_dynamic
 
 # Flatley + eddy currents model for a fully hysteretic magnet
 
@@ -23,12 +24,11 @@ dt = 0.01
 roundoff = 0.05
 
 tau = 0.1
-tauEM = 0.05
+tauEM = 0.05  # noqa: N816
 c = 0.1
+
 # --- 1st magnetization curve + major cycle ---
-cycle = np.array(
-    [[1, 0], [1, 100], [1, 0], [1, -200], [1, 0], [1, 200], [1, 0]]
-)
+cycle = np.array([[1, 0], [1, 100], [1, 0], [1, -200], [1, 0], [1, 200], [1, 0]])
 t_norm = 2.8
 # --- simple cycle with a plateau ---
 # cycle = [1,0; 1,100; 1,0; 1,-100; 1,0];
@@ -42,14 +42,17 @@ t_norm = 2.8
 # t_norm = 2.8;
 
 # --- go ! ---
-x, u = generate_vector_cycle(cycle)
-I, t = generate_sampled_cycle(x, u, dt, roundoff)
+x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
+t, I = interpolate_waveform(x, u, dt, roundoff=roundoff)  # noqa: E741
 H = I / lm
 
 plt.plot(u, x, "c-")
 plt.plot(t, H, ".b")
 
-B, mur = flatley_dynamic(I, lm, B0, Bs, Hc, k, p, q0, t, tau, tauEM, c)
+flatley_params = FlatleyParameters(lm=lm, B0=B0, Bs=Bs, Hc=Hc, k=k, p=p, q0=q0)
+eddy_params = EddyCurrentParameters(tau=tau, tauEM=tauEM, c=c)
+
+B, mur = flatley(I, flatley_params, t, eddy_params)
 
 plt.figure()
 plt.plot(I, B, "b-")

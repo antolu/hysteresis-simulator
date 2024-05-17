@@ -3,13 +3,14 @@ Flatley + eddy current model for an almost linear magnet
 """
 from __future__ import annotations
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
+
+from hysteresis_simulator import EddyCurrentParameters, FlatleyParameters, flatley
 from hysteresis_simulator.generate import (
-    generate_vector_cycle,
-    generate_sampled_cycle,
+    discrete_waveform,
+    interpolate_waveform,
 )
-from hysteresis_simulator.flatley import flatley_dynamic
 
 lm = 1
 B0 = 0
@@ -22,7 +23,7 @@ dt = 0.01
 roundoff = 0.01
 
 tau = 0.15
-tauEM = 0.001
+tauEM = 0.001  # noqa: N816
 c = 0.1
 # --- 1st magnetization curve + major cycle ---
 # cycle = [1,100; 1,-200; 1,200];
@@ -31,26 +32,21 @@ c = 0.1
 cycle = np.array([[1, 0], [1, 100], [1, 0], [1, -100], [1, 0]])
 t_normalization = 0
 # --- go ! ---
-x, u = generate_vector_cycle(cycle)
-I, t = generate_sampled_cycle(x, u, dt, roundoff)
+x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
+t, I = interpolate_waveform(x, u, dt, roundoff=roundoff)  # noqa: E741
 H = I / lm
 
 plt.plot(u, x, "c-")
 plt.plot(t, H, ".b")
 
-B, mur = flatley_dynamic(
+flatley_params = FlatleyParameters(lm=lm, B0=B0, Bs=Bs, Hc=Hc, k=k, p=p, q0=q0)
+eddy_params = EddyCurrentParameters(tau=tau, tauEM=tauEM, c=c)
+
+B, mur = flatley(
     I,
-    lm,
-    B0,
-    Bs,
-    Hc,
-    k,
-    p,
-    q0,
+    flatley_params,
     t,
-    tau,
-    tauEM,
-    c,
+    eddy_params,
 )
 
 plt.figure()

@@ -1,14 +1,11 @@
 # Basic (rate-independent) Flatley B(H) model
 from __future__ import annotations
 
-import numpy as np
 import matplotlib.pyplot as plt
+import numpy as np
 
-from hysteresis_simulator.generate import (
-    generate_vector_cycle,
-    generate_sampled_cycle,
-)
-from hysteresis_simulator.flatley import flatley_simple
+from hysteresis_simulator import FlatleyParameters, flatley
+from hysteresis_simulator.generate import discrete_waveform, interpolate_waveform
 
 B0 = 0
 Bs = 0.9872
@@ -55,15 +52,17 @@ cycle = np.array(
 # [x,u]  = generateDegaussingVectorCycle(100,1,2/3,100,1,true);
 
 # --- go ! ---- (comment out generateVectorCycle/generateSampledCycle as needed)
-x, u = generate_vector_cycle(cycle)
+x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
 
-H, t = generate_sampled_cycle(x, u, dt, roundoff)
+H, t = interpolate_waveform(x, u, dt, roundoff=roundoff)
 
 plt.figure()
 plt.plot(u, x, "c-")
 plt.plot(t, H, ".b")
 
-B, mur = flatley_simple(H, B0, Bs, Hc, k, p, q0)
+flatley_params = FlatleyParameters(lm=1.0, B0=B0, Bs=Bs, Hc=Hc, k=k, p=p, q0=q0)
+
+B, mur = flatley(H, flatley_params)
 plt.figure()
 plt.plot(H, B)
 plt.title("B(H)")
