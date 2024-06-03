@@ -3,11 +3,11 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
+from hysteresis_simulator import JilesAthertonParameters, jiles_atherton
 from hysteresis_simulator.generate import (
     discrete_waveform,
     interpolate_waveform,
 )
-from hysteresis_simulator.jiles_atherton import simulate
 
 
 def main() -> None:
@@ -17,6 +17,7 @@ def main() -> None:
     c = 0.1772
     k = 2150.43  # A/m
     Ms = 1728184  # A/m
+    params = JilesAthertonParameters(a=a, alpha=alpha, c=c, k=k, Ms=Ms)
 
     cycle = np.array(
         [
@@ -38,7 +39,7 @@ def main() -> None:
     t, I = interpolate_waveform(x, u, fs=1.0 / dt, roundoff=roundoff)  # noqa: E741
     H = I / lm
 
-    B = simulate(H=H, a=a, alpha=alpha, c=c, k=k, Ms=Ms)
+    B = jiles_atherton(H, params)
 
     plt.figure()
     plt.plot(H, B)

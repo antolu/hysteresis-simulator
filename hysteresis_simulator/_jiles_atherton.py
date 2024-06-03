@@ -3,6 +3,10 @@ from __future__ import annotations
 import numpy as np
 import numpy.typing as npt
 
+from ._config import JilesAthertonParameters
+
+__all__ = ["jiles_atherton"]
+
 # Example values...
 # a = 470 # A/m
 # alpha = 9.38e-4
@@ -17,13 +21,9 @@ import numpy.typing as npt
 MU0 = 4 * np.pi * 1e-7  # H/m
 
 
-def simulate(  # noqa: PLR0913
+def jiles_atherton(
     H: npt.NDArray[np.float64],
-    a: float,
-    alpha: float,
-    c: float,
-    k: float,
-    Ms: float,
+    params: JilesAthertonParameters,
 ) -> np.ndarray:
     """
     Calculates magnetisation M and B for given H and material parameters a,alpha,c,k,Ms. Currently assumes that all cycles start at H=0.
@@ -33,16 +33,19 @@ def simulate(  # noqa: PLR0913
     ----------
     H : npt.NDArray[np.float64]
         The magnetic field intensity.
-    a
-    alpha
-    c
-    k
-    Ms
+    params : JilesAthertonParameters
+        Simulation parameters.
 
     Returns
     -------
     B, the magnetic field density.
     """
+    a = params.a
+    alpha = params.alpha
+    c = params.c
+    k = params.k
+    Ms = params.Ms
+
     M_an = [0.0]
     dMirrdH = [0.0]
     Mirr = [0.0]
