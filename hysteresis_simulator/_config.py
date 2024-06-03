@@ -14,12 +14,6 @@ class FlatleyParameters(SimulationBaseConfig):
     Dataclass for Flatley model parameters.
     """
 
-    lm: float
-    """ length of magnet [m] """
-
-    B0: float
-    """ initial magnetic field [T] """
-
     Bs: float
     """ saturation magnetic field [T] """
 
