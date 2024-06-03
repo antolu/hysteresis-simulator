@@ -35,7 +35,7 @@ def main() -> None:
     lm = 1
 
     x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
-    I, t = interpolate_waveform(x, u, fs=1.0 / dt, roundoff=roundoff)  # noqa: E741
+    t, I = interpolate_waveform(x, u, fs=1.0 / dt, roundoff=roundoff)  # noqa: E741
     H = I / lm
 
     B = simulate(H=H, a=a, alpha=alpha, c=c, k=k, Ms=Ms)
