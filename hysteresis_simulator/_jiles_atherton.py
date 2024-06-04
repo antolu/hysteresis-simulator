@@ -46,6 +46,21 @@ def jiles_atherton(
     k = params.k
     Ms = params.Ms
 
+    return _jiles_atherton(H, a, alpha, c, k, Ms)
+
+
+def _jiles_atherton(  # noqa: PLR0913
+    H: npt.NDArray[np.float64],
+    a: float,
+    alpha: float,
+    c: float,
+    k: float,
+    Ms: float,
+) -> np.ndarray:
+    """
+    For parameter documentation refer to :func:`jiles_atherton` and :class:`JilesAthertonParameters`.
+    """
+
     M_an = [0.0]
     dMirrdH = [0.0]
     Mirr = [0.0]
@@ -70,4 +85,5 @@ def jiles_atherton(
         Mirr.append(Mirr[i] + dMirrdH[i + 1] * (H[i + 1] - H[i]))
         M.append(c * M_an[i + 1] + (1 - c) * Mirr[i + 1])
         B.append(MU0 * (H[i] + M[i]))
+
     return np.array(B)
