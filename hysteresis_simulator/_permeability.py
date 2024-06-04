@@ -1,6 +1,7 @@
 """
 Calculates the permeability of a material based on the B-H curve.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -33,5 +34,11 @@ def permeability(
     npt.NDArray[np.float64]
         The permeability of the material.
     """
+    H = H.copy()
+
+    # Clip values that are too small to avoid division by zero
     H[np.abs(H) < CLIP_TOL * np.max(np.abs(H))] = np.nan
-    return (1 / MU0 * B / H).astype(np.float64)
+
+    mu_r = (1 / MU0 * B / H).astype(np.float64)
+
+    return mu_r  # noqa: RET504
