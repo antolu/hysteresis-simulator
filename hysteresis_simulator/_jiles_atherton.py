@@ -54,6 +54,11 @@ def jiles_atherton(
 
 
 @njit
+def L(x: npt.NDArray[np.float64]) -> npt.NDArray[np.float64]:  # noqa: N802
+    return 1 / np.tanh(x) - 1 / x
+
+
+@njit
 def _jiles_atherton(  # noqa: PLR0913
     H: npt.NDArray[np.float64],
     B0: float,
@@ -67,27 +72,30 @@ def _jiles_atherton(  # noqa: PLR0913
     """
     For parameter documentation refer to :func:`jiles_atherton` and :class:`JilesAthertonParameters`.
     """
-    M_an = np.zeros_like(H)
-    dM_irr_dH = np.zeros_like(H)
+    H = H.copy().astype(np.float64)
     M_irr = np.zeros_like(H)
     M = np.zeros_like(H)
-    B = np.zeros_like(H)
 
-    delta = np.zeros_like(H)
-    delta[1:] = np.sign(H[1:] - H[:-1])
-
-    B[0] = B0
     M[0] = B0 / MU0 - H[0]
 
-    for i in range(len(H) - 1):
-        M_an[i + 1] = Ms * (
-            1 / np.tanh((H[i + 1] + alpha * M[i]) / a) - a / (H[i + 1] + alpha * M[i])
-        )
-        dM_irr_dH[i + 1] = (M_an[i + 1] - M[i]) / (
-            k * delta[i + 1] - alpha * (M_an[i + 1] - M[i])
-        )
-        M_irr[i + 1] = M_irr[i] + dM_irr_dH[i + 1] * (H[i + 1] - H[i])
-        M[i + 1] = c * M_an[i + 1] + (1 - c) * M_irr[i + 1]
-        B[i + 1] = MU0 * (H[i] + M[i])
+    delta = np.zeros_like(H)
+    dH = np.diff(H)
+    delta[1:] = np.sign(dH)
 
-    return B
+    for i in range(len(H) - 1):
+        He = H[i + 1] + alpha * M[i]
+
+        if np.allclose(He, 0.0):
+            M[i + 1] = 0.0
+            M_irr[i + 1] = 0.0
+            continue
+
+        M_an = Ms * L(He / a)
+        dM_irr_dH = (M_an - M[i]) / (k * delta[i + 1] - alpha * (M_an - M[i]))
+        M_irr[i + 1] = M_irr[i] + dM_irr_dH * dH[i]
+
+        M[i + 1] = c * M_an + (1 - c) * M_irr[i + 1]
+
+    B = MU0 * (H + M)
+
+    return B  # noqa: RET504
