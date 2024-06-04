@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import numpy as np
 import numpy.typing as npt
+from numba import njit
 
 from ._config import JilesAthertonParameters
 
@@ -24,6 +25,7 @@ MU0 = 4 * np.pi * 1e-7  # H/m
 def jiles_atherton(
     H: npt.NDArray[np.float64],
     params: JilesAthertonParameters,
+    B0: float = 0.0,
 ) -> np.ndarray:
     """
     Calculates magnetisation M and B for given H and material parameters a,alpha,c,k,Ms. Currently assumes that all cycles start at H=0.
@@ -35,6 +37,8 @@ def jiles_atherton(
         The magnetic field intensity.
     params : JilesAthertonParameters
         Simulation parameters.
+    B0 : float
+        Initial magnetic induction [T].
 
     Returns
     -------
@@ -46,11 +50,14 @@ def jiles_atherton(
     k = params.k
     Ms = params.Ms
 
-    return _jiles_atherton(H, a, alpha, c, k, Ms)
+    return _jiles_atherton(H, B0, a=a, alpha=alpha, c=c, k=k, Ms=Ms)
 
 
+@njit
 def _jiles_atherton(  # noqa: PLR0913
     H: npt.NDArray[np.float64],
+    B0: float,
+    *,
     a: float,
     alpha: float,
     c: float,
@@ -60,30 +67,27 @@ def _jiles_atherton(  # noqa: PLR0913
     """
     For parameter documentation refer to :func:`jiles_atherton` and :class:`JilesAthertonParameters`.
     """
+    M_an = np.zeros_like(H)
+    dM_irr_dH = np.zeros_like(H)
+    M_irr = np.zeros_like(H)
+    M = np.zeros_like(H)
+    B = np.zeros_like(H)
 
-    M_an = [0.0]
-    dMirrdH = [0.0]
-    Mirr = [0.0]
-    M = [0.0]
-    B = [0.0]
+    delta = np.zeros_like(H)
+    delta[1:] = np.sign(H[1:] - H[:-1])
 
-    delta = [0]
+    B[0] = B0
+    M[0] = B0 / MU0 - H[0]
+
     for i in range(len(H) - 1):
-        delta.append(np.sign(H[i + 1] - H[i]) * 1.0)  # noqa: PERF401
-
-    for i in range(len(H) - 1):
-        M_an.append(
-            Ms
-            * (
-                1 / np.tanh((H[i + 1] + alpha * M[i]) / a)
-                - a / (H[i + 1] + alpha * M[i])
-            )
+        M_an[i + 1] = Ms * (
+            1 / np.tanh((H[i + 1] + alpha * M[i]) / a) - a / (H[i + 1] + alpha * M[i])
         )
-        dMirrdH.append(
-            (M_an[i + 1] - M[i]) / (k * delta[i + 1] - alpha * (M_an[i + 1] - M[i]))
+        dM_irr_dH[i + 1] = (M_an[i + 1] - M[i]) / (
+            k * delta[i + 1] - alpha * (M_an[i + 1] - M[i])
         )
-        Mirr.append(Mirr[i] + dMirrdH[i + 1] * (H[i + 1] - H[i]))
-        M.append(c * M_an[i + 1] + (1 - c) * Mirr[i + 1])
-        B.append(MU0 * (H[i] + M[i]))
+        M_irr[i + 1] = M_irr[i] + dM_irr_dH[i + 1] * (H[i + 1] - H[i])
+        M[i + 1] = c * M_an[i + 1] + (1 - c) * M_irr[i + 1]
+        B[i + 1] = MU0 * (H[i] + M[i])
 
-    return np.array(B)
+    return B
