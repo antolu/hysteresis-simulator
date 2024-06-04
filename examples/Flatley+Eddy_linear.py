@@ -1,6 +1,7 @@
 """
 Flatley + eddy current model for an almost linear magnet
 """
+
 from __future__ import annotations
 
 import matplotlib.pyplot as plt
@@ -53,7 +54,7 @@ B = flatley(
     flatley_params,
     B0,
 )
-B += eddy_current_decay(I, B, eddy_params)
+B += eddy_current_decay(I, t, eddy_params)
 mur = permeability(H, B)
 
 plt.figure()

@@ -1,6 +1,7 @@
 """
 Implements eddy current decay for the simulations.
 """
+
 from __future__ import annotations
 
 import numpy as np
@@ -42,7 +43,7 @@ def eddy_current_decay(
         msg = "H must be a 1D or 2D array with shape (N, 1)"
         raise ValueError(msg)
 
-    if t is not None and H.shape != t.shape:
+    if H.shape != t.shape:
         msg = "H and t must have the same shape"
         raise ValueError(msg)
 

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import numpy as np
 import numpy.typing as npt
+from numba import njit
 
 from ._config import FlatleyParameters
 
@@ -70,7 +71,7 @@ def flatley(
     return _flatley_simple(H, B, Bs=Bs, Hc=Hc, k=k, p=p, q0=q0)
 
 
-# @njit(cache=True)
+@njit
 def _flatley_simple(  # noqa: PLR0913
     H: npt.NDArray[np.float64],
     B: npt.NDArray[np.float64],
@@ -93,7 +94,12 @@ def _flatley_simple(  # noqa: PLR0913
         if dH[i] < 0:
             f -= 1
 
-        dB_dH = B1 * (q0 + (1 - q0) * f**p)
+        fp = np.power(f, p, dtype=complex)
+        fp = np.sign(fp.real) * np.abs(fp)
+        dB_dH = B1 * (q0 + (1 - q0) * fp)
+        if np.isnan(dB_dH):
+            msg = "dB_dH is NaN"
+            raise ValueError(msg)
         B[i + 1] = B[i] + dB_dH * dH[i]
 
     return B

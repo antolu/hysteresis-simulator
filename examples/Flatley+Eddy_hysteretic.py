@@ -59,7 +59,7 @@ flatley_params = FlatleyParameters(Bs=Bs, Hc=Hc, k=k, p=p, q0=q0)
 eddy_params = EddyCurrentParameters(tau=tau, tauEM=tauEM, c=c)
 
 B = flatley(I, flatley_params, B0)
-B += eddy_current_decay(I, B, eddy_params)
+B += eddy_current_decay(I, t, eddy_params)
 mur = permeability(H, B)
 
 plt.figure()
