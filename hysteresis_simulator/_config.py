@@ -4,8 +4,7 @@ import dataclasses
 
 
 @dataclasses.dataclass
-class SimulationBaseConfig:
-    ...
+class SimulationBaseConfig: ...
 
 
 @dataclasses.dataclass
