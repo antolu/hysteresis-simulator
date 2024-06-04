@@ -21,20 +21,16 @@ import numpy as np
 import numpy.typing as npt
 from numba import njit
 
-from ._config import EddyCurrentParameters, FlatleyParameters
+from ._config import FlatleyParameters
 
 __all__ = ["flatley"]
 
 
-CLIP_TOL = 1e-3  # clipping tolerance
-
-
 def flatley(
-    I: npt.NDArray[np.float64],  # noqa: E741
+    H: npt.NDArray[np.float64],
     params: FlatleyParameters,
-    t: npt.NDArray[np.float64] | None = None,
-    eddy_params: EddyCurrentParameters | None = None,
-) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
+    B0: float = 0.0,
+) -> npt.NDArray[np.float64]:
     """
     Integrate Flatley's ODE for hysteresis over a given H(t) waveform
     augmented with linear eddy current circuit model :math:`I_e`: :math:`\\frac{dI_e}{dt}+I_e/tau+tau_{EM}\\frac{dH}{dt}=0, \\quad B_e=cI_e`
@@ -48,35 +44,23 @@ def flatley(
 
     Parameters
     ----------
-    I : np.ndarray
-        excitation current vector, shape (N,) or (N, 1)
+    H : np.ndarray
+        magnetic field vector H [A/m] (N, 1) or (N,).
+        This can also be the excitation current, if one assumes the geometry of the system to be 1.
     params : FlatleyParameters
         parameters for the Flatley model
-    t : np.ndarray, optional
-        vector of time values (used for eddy currents dynamics),
-        same shape as I.
-    eddy_params : EddyCurrentParameters, optional
-        parameters for the eddy current decay. must be provided if :param:`t` is provided.
+    B0 : float
+        initial magnetic induction [T]
     """
-    if I.ndim > 2:
+    if H.ndim > 2:
         msg = "I must be a 1D or 2D array"
         raise ValueError(msg)
-    if I.ndim == 2 and I.shape[1] != 1:
+    if H.ndim == 2 and H.shape[1] != 1:
         msg = "I must be a 1D or 2D array with shape (N, 1)"
         raise ValueError(msg)
 
-    if t is not None and I.shape != t.shape:
-        msg = "I and t must have the same shape"
-        raise ValueError(msg)
-
-    if t is not None and eddy_params is None:
-        msg = "eddy_params must be provided if t is provided"
-        raise ValueError(msg)
-
-    H = I / params.lm
-
-    B = np.zeros_like(I)
-    B[0] = params.B0
+    B = np.zeros_like(H)
+    B[0] = B0
 
     Bs = params.Bs
     Hc = params.Hc
@@ -84,100 +68,38 @@ def flatley(
     p = params.p
     q0 = params.q0
 
-    if t is None or eddy_params is None:
-        return _flatley_simple(H, B, Bs, Hc, k, p, q0)
-
-    tau = eddy_params.tau
-    tauEM = eddy_params.tauEM
-    c = eddy_params.c
-
-    return _flatley_dynamic(t, H, B, Bs, Hc, k, p, q0, tau, tauEM, c)
+    return _flatley_simple(H, B, Bs=Bs, Hc=Hc, k=k, p=p, q0=q0)
 
 
-@njit(cache=True)
+@njit
 def _flatley_simple(  # noqa: PLR0913
     H: npt.NDArray[np.float64],
     B: npt.NDArray[np.float64],
+    *,
     Bs: float,
     Hc: float,
     k: float,
     p: float,
     q0: float,
-) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    dH = H[1:] - H[:-1]
+) -> npt.NDArray[np.float64]:
+    dH = np.diff(H)
 
     for i in range(len(H) - 1):
         theta = np.pi / 2 * B[i] / Bs
         HL = np.tan(theta) / k - Hc
         B1 = 2 / np.pi * k * Bs * np.cos(theta) ** 2
 
-        f = max(0.0, min((H[i] - HL) / (2.0 * Hc), 2.0))
+        f = complex(max(0.0, min((H[i] - HL) / (2.0 * Hc), 2.0)))
 
         if dH[i] < 0:
             f -= 1
 
-        dB_dH = B1 * (q0 + (1 - q0) * f**p)
+        fp = np.power(f, p)
+        fp = np.sign(fp.real) * np.abs(fp)
+        dB_dH = B1 * (q0 + (1 - q0) * fp)
+        if np.isnan(dB_dH):
+            msg = "dB_dH is NaN"
+            raise ValueError(msg)
         B[i + 1] = B[i] + dB_dH * dH[i]
 
-    # avoid divide-by-zero by setting a tolerance to clip out small H values
-    H_clip = H
-    H_clip[np.abs(H) < CLIP_TOL * np.amax(np.abs(H))] = np.nan
-    mu0 = 4 * np.pi * 1e-7
-    mur = 1 / mu0 * B / H_clip
-
-    return B, mur
-
-
-@njit(cache=True)
-def _flatley_dynamic(  # noqa: PLR0913
-    t: npt.NDArray[np.float64],
-    H: npt.NDArray[np.float64],
-    B: npt.NDArray[np.float64],
-    Bs: float,
-    Hc: float,
-    k: float,
-    p: float,
-    q0: float,
-    tau: float,
-    tauEM: float,
-    c: float,
-) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
-    Ie = np.zeros_like(B)
-    Be = np.zeros_like(B)
-
-    dt = t[1:] - t[:-1]
-    dH = H[1:] - H[:-1]
-    dH_dt = dH / dt
-
-    # brutal ODE integration with trapezoidal rule
-    for i in range(len(t) - 1):
-        theta = np.pi / 2 * B[i] / Bs
-        HL = np.tan(theta) / k - Hc
-        B1 = 2 / np.pi * k * Bs * np.cos(theta) ** 2
-
-        # implement clipping with vanilla
-        f = max(0.0, min((H[i] - HL) / (2.0 * Hc), 2.0))
-
-        if dH[i] < 0:
-            f = 1 - f
-
-        dB_dH = B1 * (q0 + (1 - q0) * f**p)
-        B[i + 1] = B[i] + dB_dH * (dH[i])
-
-        # --- eddy current correction ---
-        dIe_dt = -tauEM * dH_dt[i] - Ie[i] / tau
-        Ie[i + 1] = Ie[i] + dIe_dt * dt[i]
-        Be[i + 1] = c * Ie[i + 1]
-
-    B += Be
-
-    # avoid divide-by-zero by setting a tolerance to clip out small H values
-    H[np.abs(H) < CLIP_TOL + np.max(np.abs(H))] = np.nan
-    mu0 = 4 * np.pi * 1e-7
-
-    mur = 1 / mu0 * B / H
-
-    B = B.astype(np.float64)
-    mur = mur.astype(np.float64)
-
-    return B, mur
+    return B

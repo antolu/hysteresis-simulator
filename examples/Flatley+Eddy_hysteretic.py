@@ -3,7 +3,13 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
-from hysteresis_simulator import EddyCurrentParameters, FlatleyParameters, flatley
+from hysteresis_simulator import (
+    EddyCurrentParameters,
+    FlatleyParameters,
+    eddy_current_decay,
+    flatley,
+    permeability,
+)
 from hysteresis_simulator.generate import (
     discrete_waveform,
     interpolate_waveform,
@@ -43,16 +49,18 @@ t_norm = 2.8
 
 # --- go ! ---
 x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
-t, I = interpolate_waveform(x, u, dt, roundoff=roundoff)  # noqa: E741
+t, I = interpolate_waveform(x, u, 1.0 / dt, roundoff=roundoff)  # noqa: E741
 H = I / lm
 
 plt.plot(u, x, "c-")
 plt.plot(t, H, ".b")
 
-flatley_params = FlatleyParameters(lm=lm, B0=B0, Bs=Bs, Hc=Hc, k=k, p=p, q0=q0)
+flatley_params = FlatleyParameters(Bs=Bs, Hc=Hc, k=k, p=p, q0=q0)
 eddy_params = EddyCurrentParameters(tau=tau, tauEM=tauEM, c=c)
 
-B, mur = flatley(I, flatley_params, t, eddy_params)
+B = flatley(I, flatley_params, B0)
+B += eddy_current_decay(I, t, eddy_params)
+mur = permeability(H, B)
 
 plt.figure()
 plt.plot(I, B, "b-")

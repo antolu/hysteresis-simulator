@@ -4,8 +4,7 @@ import dataclasses
 
 
 @dataclasses.dataclass
-class SimulationBaseConfig:
-    ...
+class SimulationBaseConfig: ...
 
 
 @dataclasses.dataclass
@@ -13,12 +12,6 @@ class FlatleyParameters(SimulationBaseConfig):
     """
     Dataclass for Flatley model parameters.
     """
-
-    lm: float
-    """ length of magnet [m] """
-
-    B0: float
-    """ initial magnetic field [T] """
 
     Bs: float
     """ saturation magnetic field [T] """
@@ -34,6 +27,28 @@ class FlatleyParameters(SimulationBaseConfig):
 
     q0: float
     """ material parameter [a.u.] """
+
+
+@dataclasses.dataclass
+class JilesAthertonParameters(SimulationBaseConfig):
+    """
+    Dataclass for Jiles-Atherton model parameters.
+    """
+
+    a: float
+    """ Interdomain coupling in the magnetic material [a.u.] """
+
+    alpha: float
+    """ Domain walls density in the magnetic material [A/m] """
+
+    c: float
+    """ Magnetization reversibility [a.u.] """
+
+    k: float
+    """ Average energy required to break pinning site in the magnetic material [A/m] """
+
+    Ms: float
+    """ Saturation magnetization of material [A/m] """
 
 
 @dataclasses.dataclass

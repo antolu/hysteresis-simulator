@@ -4,7 +4,7 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
-from hysteresis_simulator import FlatleyParameters, flatley
+from hysteresis_simulator import FlatleyParameters, flatley, permeability
 from hysteresis_simulator.generate import discrete_waveform, interpolate_waveform
 
 B0 = 0
@@ -54,15 +54,16 @@ cycle = np.array(
 # --- go ! ---- (comment out generateVectorCycle/generateSampledCycle as needed)
 x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
 
-H, t = interpolate_waveform(x, u, dt, roundoff=roundoff)
+t, H = interpolate_waveform(x, u, 1.0 / dt, roundoff=roundoff)
 
 plt.figure()
-plt.plot(u, x, "c-")
+plt.plot(x, u, "c-")
 plt.plot(t, H, ".b")
 
-flatley_params = FlatleyParameters(lm=1.0, B0=B0, Bs=Bs, Hc=Hc, k=k, p=p, q0=q0)
+flatley_params = FlatleyParameters(Bs=Bs, Hc=Hc, k=k, p=p, q0=q0)
 
-B, mur = flatley(H, flatley_params)
+B = flatley(H, flatley_params, B0)
+mur = permeability(H, B)
 plt.figure()
 plt.plot(H, B)
 plt.title("B(H)")
