@@ -89,12 +89,12 @@ def _flatley_simple(  # noqa: PLR0913
         HL = np.tan(theta) / k - Hc
         B1 = 2 / np.pi * k * Bs * np.cos(theta) ** 2
 
-        f = max(0.0, min((H[i] - HL) / (2.0 * Hc), 2.0))
+        f = complex(max(0.0, min((H[i] - HL) / (2.0 * Hc), 2.0)))
 
         if dH[i] < 0:
             f -= 1
 
-        fp = np.power(f, p, dtype=complex)
+        fp = np.power(f, p)
         fp = np.sign(fp.real) * np.abs(fp)
         dB_dH = B1 * (q0 + (1 - q0) * fp)
         if np.isnan(dB_dH):
