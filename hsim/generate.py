@@ -17,9 +17,9 @@ U_arr = typing.TypeVar("U_arr", bound=np.ndarray)
 
 __all__ = [
     "discrete_waveform",
-    "interpolate_waveform",
     "generate_degaussing_vector_cycle",
     "generate_stepwise_magnetization_cycle",
+    "interpolate_waveform",
 ]
 
 

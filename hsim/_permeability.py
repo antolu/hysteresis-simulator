@@ -7,7 +7,7 @@ from __future__ import annotations
 import numpy as np
 import numpy.typing as npt
 
-__all__ = ["permeability", "MU0"]
+__all__ = ["MU0", "permeability"]
 
 
 MU0 = 4 * np.pi * 1e-7  # H/m

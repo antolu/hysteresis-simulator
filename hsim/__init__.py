@@ -19,11 +19,11 @@ del replace_modname
 
 
 __all__ = [
-    "FlatleyParameters",
     "EddyCurrentParameters",
+    "FlatleyParameters",
     "JilesAthertonParameters",
+    "eddy_current_decay",
     "flatley",
     "jiles_atherton",
     "permeability",
-    "eddy_current_decay",
 ]
