@@ -8,5 +8,5 @@ Note that the model is not suitable for minor hysteresis loops, as all different
 To install the package, run the following command:
 
 ```bash
-pip install hysteresis_simulator
+pip install hsim
 ```

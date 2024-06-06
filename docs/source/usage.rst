@@ -4,8 +4,8 @@ Package usage
 The :code:`hysteresis-simulator` package is used to simulate hysteresis behavior of
 a magnet using the Flatley model: https://ntrs.nasa.gov/citations/19950021380.
 
-The package is centered around the :func:`hysteresis_simulator.flatley` function, which when given parameters
-:class:`hysteresis_simulator.FlatleyParameters`, and optionally :class:`hysteresis_simulator.EddyCurrentParameters`, will brute force
+The package is centered around the :func:`hsim.flatley` function, which when given parameters
+:class:`hsim.FlatleyParameters`, and optionally :class:`hysteresis_simulator.EddyCurrentParameters`, will brute force
 integrate the Flatley ODE for a given input current $I$, and optionally time steps $t$ and return
 an equivalently long array of magnetic field $B$.
 
@@ -19,7 +19,7 @@ Example
     import numpy as np
     import matplotlib.pyplot as plt
 
-    from hysteresis_simulator import FlatleyParameters, EddyCurrentParameters, flatley, generate
+    from hysteresis_simulator import FlatleyParameters, EddyCurrentParameters, flatley, generate, permeability
 
     # Define the parameters for the Flatley model
 
@@ -32,8 +32,6 @@ Example
     t, I = generate.interpolate_waveform(time, current, fs=1000, roundoff=0.05)
 
     params = FlatleyParameters(
-        lm=1.0,   # m, length of the magnet
-        B0=0.0,   # T, initial magnetic field
         Bs=1.0,   # T, saturation magnetic field
         Hc=1.0,   # A/m, coercive field
         k=1.0,    # m/A, slop of central linear part
@@ -47,7 +45,14 @@ Example
        c=1.0,     # T/A, transfer function Be/Ie
     )
 
-    B, mu_r = flatley(I, params, t=t, eddy_params=eddy_params)
+    lm = 1.0,   # m, length of the magnet
+    H = I / lm,  # A/m, magnetic field
+
+    B0=0.0,   # T, initial magnetic field
+
+    B = flatley(I, params, B0=B0)
+    B += eddy_current(I, t, eddy_params)
+    mu_r = permeability(H, B)
 
     fig, (ax1, ax2) = plt.subplots(2, 1)
 

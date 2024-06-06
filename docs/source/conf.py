@@ -4,9 +4,8 @@ import datetime
 import sys
 import typing
 
-import sphinx.util.logging
-
 import hysteresis_simulator
+import sphinx.util.logging
 
 if typing.TYPE_CHECKING:
     import sphinx.application
@@ -89,11 +88,9 @@ def hijack_module_name_replacement() -> None:
     import hysteresis_simulator._mod_replace
 
     for mod_name in list(sys.modules):
-        if mod_name == "hysteresis_simulator._mod_replace":
+        if mod_name == "hsim._mod_replace":
             continue
-        if mod_name == "hysteresis_simulator" or mod_name.startswith(
-            "hysteresis_simulator."
-        ):
+        if mod_name == "hsim" or mod_name.startswith("hsim."):
             del sys.modules[mod_name]
 
     hysteresis_simulator._mod_replace.replace_modname = lambda *_: None  # noqa: SLF001

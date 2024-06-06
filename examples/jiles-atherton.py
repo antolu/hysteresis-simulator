@@ -3,8 +3,8 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
-from hysteresis_simulator import JilesAthertonParameters, jiles_atherton
-from hysteresis_simulator.generate import (
+from hsim import JilesAthertonParameters, jiles_atherton
+from hsim.generate import (
     discrete_waveform,
     interpolate_waveform,
 )

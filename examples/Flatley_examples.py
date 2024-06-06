@@ -4,8 +4,8 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
-from hysteresis_simulator import FlatleyParameters, flatley, permeability
-from hysteresis_simulator.generate import discrete_waveform, interpolate_waveform
+from hsim import FlatleyParameters, flatley, permeability
+from hsim.generate import discrete_waveform, interpolate_waveform
 
 B0 = 0
 Bs = 0.9872

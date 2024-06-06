@@ -25,6 +25,7 @@ dependencies = [
 authors = [
     { name = "Marco Buzio", email = "marco.buzio@cern.ch" },
     { name = "Anton Lu", email = "anton.lu@cern.ch" },
+    { name = "Verena Kain", email = "verena.kain@cern.ch" }
 ]
 
 [project.urls]
@@ -44,14 +45,14 @@ build-backend = "setuptools.build_meta"
 
 # keep this for dynamic versioning
 [tool.setuptools_scm]
-write_to = "hysteresis_simulator/_version.py"
+write_to = "hsim/_version.py"
 local_scheme = "no-local-version"
 
 [tool.setuptools.dynamic]
 readme = { file = ["README.md"], content-type = "text/markdown" }
 
 [tool.setuptools]
-packages = ["hysteresis_simulator"]
+packages = ["hsim"]
 
 [project.scripts]
 # project endpoints here

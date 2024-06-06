@@ -3,14 +3,14 @@ from __future__ import annotations
 import matplotlib.pyplot as plt
 import numpy as np
 
-from hysteresis_simulator import (
+from hsim import (
     EddyCurrentParameters,
     FlatleyParameters,
     eddy_current_decay,
     flatley,
     permeability,
 )
-from hysteresis_simulator.generate import (
+from hsim.generate import (
     discrete_waveform,
     interpolate_waveform,
 )

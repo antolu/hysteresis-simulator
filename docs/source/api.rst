@@ -10,5 +10,5 @@ hysteresis-simulator API documentation
 
    .. Add the sub-packages that you wish to document below
 
-   hysteresis_simulator
-   hysteresis_simulator.generate
+   hsim
+   hsim.generate

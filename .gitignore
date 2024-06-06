@@ -3,7 +3,7 @@ matlab_code/
 venv/
 logs/
 
-hysteresis_simulator/_version.py
+hsim/_version.py
 .idea/
 
 # torch
