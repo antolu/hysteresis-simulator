@@ -86,7 +86,7 @@ def hijack_module_name_replacement() -> None:
     # Working in sphinx environment, not replacing due to
     # https://github.com/sphinx-doc/sphinx/issues/11031
     logger.info("Disabling __module__ rewrite")
-    import hysteresis_simulator._mod_replace
+    import hsim._mod_replace
 
     for mod_name in list(sys.modules):
         if mod_name == "hsim._mod_replace":
@@ -94,7 +94,7 @@ def hijack_module_name_replacement() -> None:
         if mod_name == "hsim" or mod_name.startswith("hsim."):
             del sys.modules[mod_name]
 
-    hysteresis_simulator._mod_replace.replace_modname = lambda *_: None  # noqa: SLF001
+    hsim._mod_replace.replace_modname = lambda *_: None  # noqa: SLF001
 
 
 hijack_module_name_replacement()
