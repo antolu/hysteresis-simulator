@@ -31,6 +31,28 @@ def jiles_atherton(
     Calculates magnetisation M and B for given H and material parameters a,alpha,c,k,Ms. Currently assumes that all cycles start at H=0.
     To be changed n case.
 
+    Examples
+    --------
+    >>> import numpy as np
+    >>> from hsim import JilesAthertonParameters, jiles_atherton
+    >>> from hsim.generate import discrete_waveform, interpolate_waveform
+    >>>
+    >>> t, I = discrete_waveform(
+    >>>     np.array([1, 1, 1, 1, 1, 1, 1, 1]),
+    >>>     np.array([0, 100, 0, -200, 0, 200, 0, -100]),
+    >>> )
+    >>>
+    >>> params = JilesAthertonParameters(
+    >>>     a=1195.86, # A/m
+    >>>     alpha=0.0013740,
+    >>>     c=0.1772,
+    >>>     k=2150.43, # A/m
+    >>>     Ms=1728184, # A/m
+    >>> )
+    >>>
+    >>> H = I  # assume unit geometry
+    >>> B = jiles_atherton(H, params, B0=0.)
+
     Parameters
     ----------
     H : npt.NDArray[np.float64]
