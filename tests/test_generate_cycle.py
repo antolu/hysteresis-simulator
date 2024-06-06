@@ -3,7 +3,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
-from hysteresis_simulator.generate import (
+from hsim.generate import (
     discrete_waveform,
     generate_degaussing_vector_cycle,
     generate_stepwise_magnetization_cycle,

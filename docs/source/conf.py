@@ -4,8 +4,9 @@ import datetime
 import sys
 import typing
 
-import hysteresis_simulator
 import sphinx.util.logging
+
+import hsim
 
 if typing.TYPE_CHECKING:
     import sphinx.application
@@ -13,7 +14,7 @@ if typing.TYPE_CHECKING:
 
 project = "hysteresis-simulator"
 author = "Anton Lu"
-version = hysteresis_simulator.__version__
+version = hsim.__version__
 
 copyright = f"{datetime.datetime.now().year}, CERN"  # noqa: A001
 

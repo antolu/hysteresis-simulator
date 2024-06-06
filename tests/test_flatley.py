@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import numpy as np
 import pytest
-from hysteresis_simulator import (
+
+from hsim import (
     EddyCurrentParameters,
     FlatleyParameters,
     flatley,
     permeability,
 )
-from hysteresis_simulator.generate import (
+from hsim.generate import (
     discrete_waveform,
     interpolate_waveform,
 )
