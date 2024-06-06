@@ -1,7 +1,8 @@
 from __future__ import annotations
 
 import pytest
-from hysteresis_simulator import EddyCurrentParameters
+
+from hsim import EddyCurrentParameters
 
 
 @pytest.fixture()
