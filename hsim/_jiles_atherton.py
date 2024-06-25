@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import pathlib
 
+import numba
 import numpy as np
 import numpy.typing as npt
 import oct2py
@@ -90,4 +91,37 @@ def jiles_atherton(
 
     _maybe_init_octave()
 
-    return oct2py.octave.JAn_loops(a, k, c, Ms, alpha, H[..., None], 4).flatten()
+    # sometimes the octave function returns an 1D array with NaN values when the input is constant
+    B = oct2py.octave.JAn_loops(a, k, c, Ms, alpha, H[..., None], 4).flatten()
+
+    return forward_fill_1d(B)
+
+
+@numba.jit(nopython=True)
+def forward_fill_1d(arr: np.ndarray) -> np.ndarray:
+    """
+    Forward fill NaN values in a 1D array.
+    Similar to pandas.Series.ffill.
+
+    Parameters
+    ----------
+    arr : np.ndarray
+        The array to forward fill.
+
+    Returns
+    -------
+    np.ndarray
+        The forward filled array.
+    """
+    out = arr.copy()
+
+    mask = np.isnan(arr)
+    last = np.nan
+    for i, val in enumerate(out):
+        if mask[i]:
+            if np.isnan(last):
+                continue
+            out[i] = last
+        else:
+            last = val
+    return out
