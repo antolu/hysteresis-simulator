@@ -9,6 +9,9 @@ variables:
   project_name: "hysteresis-simulator"
   PY_VERSION: "3.11"
   ACC_PY_BASE_IMAGE_TAG: "2023.06"
+  GIT_SUBMODULE_STRATEGY: recursive
+  GIT_SUBMODULE_FORCE_HTTPS: "true"
+
 
 # ========================= Build =========================
 
@@ -24,6 +27,7 @@ build_wheel:
 test_dev:
   before_script:
     - !reference [.acc_py_dev_test, before_script]
+    - dnf install -y epel-release
     - dnf install -y octave
   extends: .acc_py_dev_test
   script:
@@ -42,6 +46,7 @@ test_wheel:
     - .acc_py_wheel_test
   before_script:
     - !reference [.acc_py_wheel_test, before_script]
+    - dnf install -y epel-release
     - dnf install -y octave
   needs:
     - build_wheel
