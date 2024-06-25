@@ -22,6 +22,9 @@ build_wheel:
 
 # A development installation of the package tested with pytest.
 test_dev:
+  before_script:
+    - !reference [.acc_py_dev_test, before_script]
+    - dnf install -y octave
   extends: .acc_py_dev_test
   script:
     # Run the unit-tests with coverage output.
@@ -37,6 +40,9 @@ test_dev:
 test_wheel:
   extends:
     - .acc_py_wheel_test
+  before_script:
+    - !reference [.acc_py_wheel_test, before_script]
+    - dnf install -y octave
   needs:
     - build_wheel
   script:
