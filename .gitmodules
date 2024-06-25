@@ -1,0 +1,3 @@
+[submodule "hsim/_jiles_atherton_m"]
+	path = hsim/_jiles_atherton_m
+	url = https://github.com/romanszewczyk/JAmodel.git

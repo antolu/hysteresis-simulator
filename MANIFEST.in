@@ -1,0 +1,2 @@
+recursive-include hsim/_jiles_atherton_m *.m
+exclude octave-workspace
