@@ -16,7 +16,7 @@ from hsim.generate import (
 )
 
 
-@pytest.fixture()
+@pytest.fixture
 def jiles_atherton_parameters() -> JilesAthertonParameters:
     a = 1195.86  # A/m
     alpha = 0.0013740
@@ -32,7 +32,7 @@ def jiles_atherton_parameters() -> JilesAthertonParameters:
     )
 
 
-def test_jiles_atherton(  # noqa: PLR0913
+def test_jiles_atherton(  # noqa: PLR0913, PLR0917
     fs: float,
     roundoff: float,
     lm: float,

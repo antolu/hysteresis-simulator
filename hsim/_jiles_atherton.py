@@ -31,7 +31,7 @@ _OCTAVE_INIT = False
 def _maybe_init_octave() -> None:
     global _OCTAVE_INIT  # noqa: PLW0603
     if not _OCTAVE_INIT:
-        import shutil
+        import shutil  # noqa: PLC0415
 
         if shutil.which("octave") is None:
             msg = "Octave not found in PATH. Please install Octave with your package manager."

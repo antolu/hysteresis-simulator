@@ -10,7 +10,7 @@ from hsim.generate import (
 )
 
 
-def main() -> None:
+def main() -> None:  # noqa: PLR0914
     # For iron core
     a = 1195.86  # A/m
     alpha = 0.0013740
@@ -36,7 +36,7 @@ def main() -> None:
     lm = 1
 
     x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
-    t, I = interpolate_waveform(x, u, fs=1.0 / dt, roundoff=roundoff)  # noqa: E741
+    _t, I = interpolate_waveform(x, u, fs=1.0 / dt, roundoff=roundoff)  # noqa: E741
     H = I / lm
 
     B = jiles_atherton(H, params)

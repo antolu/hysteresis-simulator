@@ -92,7 +92,7 @@ def discrete_waveform(
     return time, current
 
 
-def interpolate_waveform(
+def interpolate_waveform(  # noqa: PLR0914
     time: np.ndarray,
     current: np.ndarray,
     fs: float = 1e3,
@@ -296,7 +296,7 @@ def generate_degaussing_vector_cycle(
     return discrete_waveform(np.array(deltat), np.array(deltax))
 
 
-def generate_stepwise_ramp(  # noqa: PLR0913
+def generate_stepwise_ramp(  # noqa: PLR0913, PLR0917
     start: float,
     end: float,
     plateau: float,

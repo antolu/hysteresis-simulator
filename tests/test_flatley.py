@@ -17,7 +17,7 @@ from hsim.generate import (
 # Flatley + eddy currents model for a fully hysteretic magnet
 
 
-@pytest.fixture()
+@pytest.fixture
 def flatley_parameters() -> FlatleyParameters:
     Bs = 0.9872
     Hc = 250 / np.pi * 0.135
@@ -27,7 +27,7 @@ def flatley_parameters() -> FlatleyParameters:
     return FlatleyParameters(Bs, Hc, k, p, q0)
 
 
-def test_flatley(  # noqa: PLR0913
+def test_flatley(  # noqa: PLR0913, PLR0917
     fs: float,
     roundoff: float,
     lm: float,
@@ -39,7 +39,7 @@ def test_flatley(  # noqa: PLR0913
     cycle = np.array([[1, 0], [1, 100], [1, 0], [1, -200], [1, 0], [1, 200], [1, 0]])
 
     x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
-    t, I = interpolate_waveform(x, u, fs, roundoff=roundoff)  # noqa: E741
+    _t, I = interpolate_waveform(x, u, fs, roundoff=roundoff)  # noqa: E741
 
     H = I / lm
 

@@ -86,7 +86,7 @@ def hijack_module_name_replacement() -> None:
     # Working in sphinx environment, not replacing due to
     # https://github.com/sphinx-doc/sphinx/issues/11031
     logger.info("Disabling __module__ rewrite")
-    import hsim._mod_replace
+    import hsim._mod_replace  # noqa: PLC0415
 
     for mod_name in list(sys.modules):
         if mod_name == "hsim._mod_replace":
@@ -100,7 +100,7 @@ def hijack_module_name_replacement() -> None:
 hijack_module_name_replacement()
 
 
-def remove__init__from_docs(  # noqa: PLR0913
+def remove__init__from_docs(  # noqa: PLR0913, PLR0917
     app: sphinx.application.Sphinx,
     what: str,
     name: str,

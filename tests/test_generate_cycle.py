@@ -59,4 +59,4 @@ def test_generate_stepwise_magnetization_cycle() -> None:
 )
 def test_discrete_waveform(cycle: np.ndarray) -> None:
     x, u = discrete_waveform(cycle[:, 0], cycle[:, 1])
-    t, H = interpolate_waveform(x, u, 100, roundoff=0.05)
+    _t, _H = interpolate_waveform(x, u, 100, roundoff=0.05)

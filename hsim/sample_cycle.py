@@ -127,7 +127,7 @@ def sample_cycles(
     return connect.chain_cycles(*cycle), indices
 
 
-def sample_cycle(
+def sample_cycle(  # noqa: PLR0914
     settings_sampler: CycleSettingsSampler, I0: float = 0.0
 ) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
     """
