@@ -19,6 +19,7 @@ __all__ = [
     "discrete_waveform",
     "generate_degaussing_vector_cycle",
     "generate_stepwise_magnetization_cycle",
+    "generate_stepwise_ramp",
     "interpolate_waveform",
 ]
 
@@ -293,3 +294,61 @@ def generate_degaussing_vector_cycle(
         deltat.append(plateau)
 
     return discrete_waveform(np.array(deltat), np.array(deltax))
+
+
+def generate_stepwise_ramp(  # noqa: PLR0913
+    start: float,
+    end: float,
+    plateau: float,
+    slope: float,  # A/s
+    step: float | None = None,
+    nsteps: int | None = None,
+) -> tuple[npt.NDArray[np.float64], npt.NDArray[np.float64]]:
+    """
+    Generate a stepwise increasing waveform. Each wave is a
+    trapezoidal waveform with a ramp up, plateau and ramp down.
+
+    Parameters
+    ----------
+    start : float
+        The starting current.
+    end : float
+        The ending current.
+    plateau : float
+        Length of the plateau (s).
+    slope : float
+        The slope of the ramps (A/s).
+    step : float, optional
+        The step size of the current (A).
+    nsteps : int, optional
+        The number of steps in the waveform. Must be specified if step is None.
+
+    Returns
+    -------
+    t : np.ndarray
+        The time points of the waveform.
+    H : np.ndarray
+        The current values of the waveform
+    """
+    cycle = []
+
+    if nsteps is not None:
+        if step is not None:
+            msg = "Cannot specify both step and nsteps"
+            raise ValueError(msg)
+        step = (end - start) / nsteps
+    elif step is None:
+        msg = "Either step or nsteps must be specified."
+        raise ValueError(msg)
+
+    for step_ in np.arange(start + step, end, step):
+        time = step_ / slope
+        cycle.append([plateau, 0.0])
+        cycle.append([time, step_])
+        cycle.append([plateau, 0.0])
+        cycle.append([time, -step_])
+
+    cycle.append([plateau, 0.0])
+    cycle_np = np.array(cycle)
+
+    return discrete_waveform(cycle_np[:, 0], cycle_np[:, 1])
