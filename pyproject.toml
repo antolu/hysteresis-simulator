@@ -22,6 +22,7 @@ dependencies = [
     "pandas ~= 2.1",
     "numba ~= 0.58",
     "oct2py >= 5.7.0",
+    "ipython >= 8.0.0",
 ]
 authors = [
     { name = "Marco Buzio", email = "marco.buzio@cern.ch" },
