@@ -104,7 +104,7 @@ def jiles_atherton(
     octave = _get_octave_instance()
 
     # sometimes the octave function returns an 1D array with NaN values when the input is constant
-    B = octave.JAn_loops(a, k, c, Ms, alpha, H[..., None], 3).flatten()
+    B = octave.JAn_loops(a, k, c, Ms, alpha, H[..., None], 4).flatten()
 
     return forward_fill_1d(B)
 
