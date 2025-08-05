@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import os
 import pathlib
+from typing import TYPE_CHECKING
 
 import numba
 import numpy as np
 import numpy.typing as npt
-import oct2py
+
+if TYPE_CHECKING:
+    import oct2py
 
 from ._config import JilesAthertonParameters
 
@@ -26,18 +29,27 @@ _HERE = pathlib.Path(__file__).parent
 _OCTAVE_JA_PATH = os.fspath(_HERE / "_jiles_atherton_m/1_isotropic/")
 
 _OCTAVE_INIT = False
+_OCTAVE_INSTANCE: oct2py.Oct2Py | None = None
 
 
-def _maybe_init_octave() -> None:
-    global _OCTAVE_INIT  # noqa: PLW0603
-    if not _OCTAVE_INIT:
+def _get_octave_instance() -> oct2py.Oct2Py:
+    """Get a lazy-initialized Oct2Py instance."""
+    global _OCTAVE_INSTANCE, _OCTAVE_INIT  # noqa: PLW0603
+
+    if _OCTAVE_INSTANCE is None:
         import shutil  # noqa: PLC0415
+
+        import oct2py  # noqa: PLC0415
 
         if shutil.which("octave") is None:
             msg = "Octave not found in PATH. Please install Octave with your package manager."
             raise RuntimeError(msg)
-        oct2py.octave.addpath(_OCTAVE_JA_PATH)
+
+        _OCTAVE_INSTANCE = oct2py.Oct2Py()
+        _OCTAVE_INSTANCE.addpath(_OCTAVE_JA_PATH)
         _OCTAVE_INIT = True
+
+    return _OCTAVE_INSTANCE
 
 
 def jiles_atherton(
@@ -89,10 +101,10 @@ def jiles_atherton(
     k = params.k
     Ms = params.Ms
 
-    _maybe_init_octave()
+    octave = _get_octave_instance()
 
     # sometimes the octave function returns an 1D array with NaN values when the input is constant
-    B = oct2py.octave.JAn_loops(a, k, c, Ms, alpha, H[..., None], 4).flatten()
+    B = octave.JAn_loops(a, k, c, Ms, alpha, H[..., None], 3).flatten()
 
     return forward_fill_1d(B)
 
